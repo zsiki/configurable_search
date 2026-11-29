@@ -51,7 +51,7 @@ class ConfigurableSearchDialog(QtWidgets.QDialog, FORM_CLASS):
         self.resultsTable.setColumnCount(4)
         self.resultsTable.setSortingEnabled(False)
         self.resultsTable.setHorizontalHeaderLabels(self.plugin.headers)
-        self.resultsTable.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        self.resultsTable.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.comparisonComboBox.addItems(self.plugin.compTypes)
         self.comparisonComboBox.setCurrentIndex(2)  # starts with ...
         self.searchTypeComboBox.addItems(plugin.searchTypes.keys())
