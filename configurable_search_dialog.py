@@ -22,7 +22,7 @@
  ***************************************************************************/
 """
 import os
-from qgis.core import QgsProject, QgsMapLayer, Qgis, QgsVectorLayer
+from qgis.core import QgsProject, QgsMapLayer, Qgis, QgsVectorLayer, QgsMessageLog
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 from qgis.PyQt.QtCore import QThread
@@ -70,7 +70,7 @@ class ConfigurableSearchDialog(QtWidgets.QDialog, FORM_CLASS):
         # Deselect all selections
         layers = QgsProject.instance().mapLayers().values()
         for layer in layers:
-            if layer.type() == QgsMapLayer.VectorLayer:
+            if layer.type() == QgsMapLayer.LayerType.VectorLayer:
                 layer.removeSelection()
         # Find the layer that was selected and select the feature in the layer
         selectedRow = self.resultsTable.currentRow()
@@ -173,8 +173,8 @@ class ConfigurableSearchDialog(QtWidgets.QDialog, FORM_CLASS):
         try:
             if self.worker is not None:
                 self.worker.kill()
-        except:
-            pass
+        except Exception as e:
+            QgsMessageLog.logMessage(e, tag="configurabel_search", level=Qgis.MessageLevel.Warning)
 
     def clearResults(self):
         '''Clear all the search results.'''
@@ -196,7 +196,7 @@ class ConfigurableSearchDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def showErrorMessage(self, message):
         '''Display an error message.'''
-        self.iface.messageBar().pushMessage("", message, level=Qgis.Warning, duration=5)
+        self.iface.messageBar().pushMessage("", message, level=Qgis.MessageLevel.Warning, duration=5)
 
     def loadConf(self):
         qfd = QtWidgets.QFileDialog()

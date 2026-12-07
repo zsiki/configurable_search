@@ -3,7 +3,7 @@ import re
 
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 
-from qgis.core import QgsVectorLayer, QgsFeatureRequest
+from qgis.core import QgsVectorLayer, QgsFeatureRequest, QgsMessageLog, Qgis
 import traceback
 
 class Worker(QObject):
@@ -52,7 +52,7 @@ class Worker(QObject):
         for field in layer.fields():
             fnames.append(field.name())
         # Get an iterator for all the features in the vector
-        iter = layer.getFeatures(QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry))
+        iter = layer.getFeatures(QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry))
         if comparisonMode == 0: # Searching for an exact match
             for feature in iter:
                 # Check to see if it has been aborted
@@ -69,8 +69,8 @@ class Worker(QObject):
                             if self.found >= self.maxResults:
                                 self.killed=True
                                 return
-                    except:
-                        pass
+                    except Exception as e:
+                        QgsMessageLog.logMessage(e, tag="configurable_search", level=Qgis.MessageLevel.Warning)
         elif comparisonMode == 1: # contains string
             p = re.compile(re.escape(searchStr), re.I|re.UNICODE)
             for feature in iter:
@@ -87,8 +87,8 @@ class Worker(QObject):
                             if self.found >= self.maxResults:
                                 self.killed=True
                                 return
-                    except:
-                        pass
+                    except Exception as e:
+                        QgsMessageLog.logMessage(e, tag="configurable_search", level=Qgis.MessageLevel.Warning)
         else: # begins with string
             p = re.compile(re.escape(searchStr), re.I|re.UNICODE)
             for feature in iter:
@@ -105,15 +105,15 @@ class Worker(QObject):
                             if self.found >= self.maxResults:
                                 self.killed=True
                                 return
-                    except:
-                        pass
+                    except Exception as e:
+                        QgsMessageLog.logMessage(e, tag="configurable_search", level=Qgis.MessageLevel.Warning)
 
     def searchFieldInLayer(self, layer, searchStr, comparisonMode, selectedField):
         '''Do a string search on a specific column in the table.'''
         if self.killed:
             return
 
-        request = QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry)
+        request = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
         request.setSubsetOfAttributes([selectedField], layer.fields())
         if comparisonMode == 0: # Searching for an exact match
             request.setFilterExpression('"{}" LIKE \'{}\''.format(selectedField,searchStr))
